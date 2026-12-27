@@ -1,0 +1,5 @@
+{
+  "name": "halal-pages-dev-fixture",
+  "private": true,
+  "devDependencies": { "sharp": "^0.34.0" }
+}
