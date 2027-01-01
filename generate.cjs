@@ -168,6 +168,31 @@ const SCENARIOS = [
   ["scanned", "Scanned monthly timetable", "prayer-timetable-january-2027-scan.pdf"],
 ];
 
+/**
+ * A month as an HTML table. `heading` states the month; pass "" for a timetable that does not say which month it is.
+ * The weekday column is left blank on purpose, so that an undated table really is undated.
+ */
+function htmlTable(month, { heading = "", length = daysIn(2027, month), year = 2027, shift = 0 } = {}) {
+  const head =
+    "<tr><th>Date</th><th>Day</th><th colspan=2>Fajr</th><th>Sunrise</th><th colspan=2>Zuhr</th><th colspan=2>Asr</th><th>Maghrib</th><th colspan=2>Isha</th></tr>" +
+    "<tr><th></th><th></th><th>Start</th><th>Jamat</th><th></th><th>Start</th><th>Jamat</th><th>Start</th><th>Jamat</th><th></th><th>Start</th><th>Jamat</th></tr>";
+  const rows = Array.from({ length }, (_, i) => {
+    const t = timesFor(month, i + 1, shift);
+    return `<tr><td>${i + 1}</td><td></td>${t.map((v) => `<td>${v}</td>`).join("")}</tr>`;
+  });
+  void year;
+  return `${heading ? `<h2>${heading}</h2>` : ""}\n<table border="1">\n${head}\n${rows.join("\n")}\n</table>`;
+}
+
+const HTML_SCENARIOS = [
+  ["html-dated", "Web timetable with its month", { heading: "Prayer Timetable January 2027" }, 1],
+  ["html-undated", "Web timetable without a month", {}, 1],
+  // December 2026 values are synthetic like the rest; the page is deliberately out of date.
+  ["html-stale", "Web timetable for a past month", { heading: "Prayer Timetable December 2026", length: 31 }, 12],
+  // Replace index.html with variants/html-updating-revised.html to publish a changed version at the same address.
+  ["html-updating", "Web timetable that gets revised", { heading: "Prayer Timetable January 2027" }, 1],
+];
+
 async function main() {
   const year = (opts) => Array.from({ length: 12 }, (_, i) => monthItems(2027, i + 1, opts));
   const changed = monthItems(2027, 3, { layout: "unnamed" }).map(([x, y, s]) => (y <= 2740 && x > 160 ? [2000 - x + 40, y, s] : [x, y, s]));
@@ -183,13 +208,23 @@ async function main() {
     write(`${dir}/${file}`, pdfs[dir]);
     write(`${dir}/index.html`, page(`${MOSQUE}: ${title}`, `<p><a href="${file}">Prayer timetable (PDF)</a></p>`));
   }
+  for (const [dir, title, options, month] of HTML_SCENARIOS) {
+    write(`${dir}/index.html`, page(`${MOSQUE}: ${title}`, htmlTable(month, options)));
+  }
+  write(
+    "variants/html-updating-revised.html",
+    page(
+      `${MOSQUE}: Web timetable that gets revised`,
+      htmlTable(1, { heading: "Prayer Timetable January 2027", shift: 5 }).replace("</h2>", "</h2>\n<p>Revised edition</p>"),
+    ),
+  );
   // Swap this over monthly/prayer-timetable-january-2027.pdf to publish a revision at the same URL.
   write("variants/monthly-january-2027-revised.pdf", textPdf([monthItems(2027, 1, { shift: 5, note: "Revised edition" })]));
   write(
     "index.html",
     page(
       `${MOSQUE}: test scenarios`,
-      `<ul>\n${SCENARIOS.map(([dir, title]) => `<li><a href="${dir}/">${title}</a></li>`).join("\n")}\n</ul>`,
+      `<ul>\n${[...SCENARIOS, ...HTML_SCENARIOS].map(([dir, title]) => `<li><a href="${dir}/">${title}</a></li>`).join("\n")}\n</ul>`,
     ),
   );
   write(".nojekyll", "");

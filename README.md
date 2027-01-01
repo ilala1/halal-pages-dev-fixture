@@ -10,7 +10,11 @@ prayer times are **synthetic** (a rough sun-position formula for an invented pla
 | `changed-layout/` | Same headings, columns in a different order |
 | `annual/` | Twelve pages, January to December 2027 |
 | `scanned/` | Image-only PDF with no text layer |
-| `variants/` | Revised January PDF, to copy over `monthly/` for a same-URL revision |
+| `html-dated/` | Web table headed January 2027 |
+| `html-undated/` | Web table that does not state its month |
+| `html-stale/` | Web table for a past month (December 2026) |
+| `html-updating/` | Web table for January 2027, revised by copying a variant over it |
+| `variants/` | Revised January PDF (copy over `monthly/`) and revised web table (copy over `html-updating/index.html`) |
 
 Pages carry `noindex`. PDFs on GitHub Pages cannot be given a `noindex` header.
 
